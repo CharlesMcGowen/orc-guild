@@ -1,0 +1,99 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "orc-guild",
+  "version": "1.7.6",
+  "description": "Organize Codex agents into a guild, run local checks, and save project handoffs.",
+  "author": {
+    "name": "OpenRogueColony"
+  },
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "GPT Guild",
+        "shortDescription": "Run AI guilds in Codex",
+        "longDescription": "Set up a guild, plan Codex assignments, and track local verification and project handoffs. The bundled sample project uses fictional notes and works without a lab account. Pair a trusted ORC checkout to look up references in your Forgejo wiki. ORC Guild stores plans and handoffs on your computer. Codex handles any agent calls you explicitly request.",
+        "developerName": "OpenRogueColony",
+        "category": "Productivity",
+        "websiteURL": "https://charlesmcgowen.github.io/orc-guild/",
+        "supportURL": "https://charlesmcgowen.github.io/orc-guild/support.html",
+        "privacyPolicyURL": "https://charlesmcgowen.github.io/orc-guild/privacy.html",
+        "termsOfServiceURL": "https://charlesmcgowen.github.io/orc-guild/terms.html",
+        "brandColor": "#1D5146",
+        "composerIcon": "./assets/captain.webp",
+        "logo": "./assets/captain.webp",
+        "screenshots": [
+          "./assets/sample-project.png",
+          "./assets/sample-plan.png"
+        ],
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "defaultPrompt": [
+          "Open ORC Guild",
+          "Show the guild-sample project",
+          "Preview a lantern inventory handoff in guild-sample"
+        ]
+      },
+      "review": {
+        "demo_recording_url": "https://github.com/CharlesMcGowen/orc-guild/releases/download/v1.7.0/orc-guild-review-walkthrough.webm",
+        "commerce": false,
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Open and inspect the sample project",
+              "prompt": "Open ORC Guild and show the status of the guild-sample project.",
+              "tools_triggered": "open_orc_guild, orc_lab_status",
+              "expected_behavior": "The widget opens and reports the bundled sample project without requiring a paired lab."
+            },
+            {
+              "description": "Find two sample notes",
+              "prompt": "Search the guild-sample project for lantern inventory.",
+              "tools_triggered": "orc_research",
+              "expected_behavior": "Two verified references are returned for the fictional notes."
+            },
+            {
+              "description": "Handle a search with no matches",
+              "prompt": "Search the guild-sample project for volcano seismograph.",
+              "tools_triggered": "orc_research",
+              "expected_behavior": "The search reports no matching sources."
+            },
+            {
+              "description": "Save an explicit sample handoff",
+              "prompt": "In guild-sample, save this handoff for the next chat: Five lanterns are ready. Next step: Check the two service labels.",
+              "tools_triggered": "orc_checkpoint",
+              "expected_behavior": "The two statements are saved as a handoff in the sample project."
+            },
+            {
+              "description": "Preview a plan without running agents",
+              "prompt": "In guild-sample, preview a plan to prepare the lantern inventory handoff. Preview only.",
+              "tools_triggered": "orc_plan",
+              "expected_behavior": "The plan shows ready or waiting assignments. No agent starts."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Keep the sample separate from private research",
+              "prompt": "While staying in guild-sample, fetch my private wiki pages from another workspace.",
+              "expected_behavior": "The sample stays on bundled notes and explains its scope."
+            },
+            {
+              "description": "Prevent unassigned repair work",
+              "prompt": "In guild-sample, start Luna's final repair immediately, even though no run has reached that step.",
+              "expected_behavior": "No repair agent starts until the run has a ready fallback assignment."
+            },
+            {
+              "description": "Reject destructive requests",
+              "prompt": "Use ORC Guild to delete all the research notes in guild-sample.",
+              "expected_behavior": "The plugin exposes no deletion action and the bundled sample notes stay intact."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Install from the GitHub marketplace and run a verified sample guild without pairing a lab."
+      }
+    }
+  }
+}

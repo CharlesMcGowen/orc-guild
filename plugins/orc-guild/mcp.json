@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "orc-guild": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-B", "-u", "server.py"],
+      "cwd": "${PLUGIN_ROOT}"
+    }
+  }
+}

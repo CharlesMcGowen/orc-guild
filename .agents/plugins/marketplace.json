@@ -1,0 +1,20 @@
+{
+  "name": "gpt-guild",
+  "interface": {
+    "displayName": "GPT Guild"
+  },
+  "plugins": [
+    {
+      "name": "orc-guild",
+      "source": {
+        "source": "local",
+        "path": "./plugins/orc-guild"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

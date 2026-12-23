@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ORC Guild</title>
+<style>
+:root{color-scheme:dark;--bg:#101a20;--panel:#18262e;--line:#35474d;--ink:#fff6df;--muted:#bccbc8;--mint:#92dec4;--gold:#ffda8b;--deep:#102125;--display:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'Segoe UI',system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,summary,input[type=checkbox]{cursor:pointer}
+button,select,input,textarea{border:1px solid var(--line);border-radius:10px;background:var(--deep);padding:9px 12px;min-width:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;font-weight:600;line-height:1.35}
+button:disabled{cursor:default;opacity:.5}
+button:not(:disabled):hover,summary:hover{border-color:var(--mint);color:var(--mint)}
+button:active:not(:disabled){transform:translateY(1px)}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+input::placeholder,textarea::placeholder{color:#a9bdbb}
+input[type=checkbox]{width:19px;height:19px;margin:0;flex:none;accent-color:var(--mint)}
+textarea{resize:vertical;min-height:74px;width:100%;display:block}
+svg{width:17px;height:17px;flex:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;fill:none;stroke-width:1.8}
+img{object-fit:contain;display:block;max-width:100%}
+[hidden]{display:none!important}
+.gold{background:linear-gradient(#ffe2a1,#f7c469);color:#36220e;border-color:#ffdc84;box-shadow:inset 0 -2px #9c67154a}
+.gold:not(:disabled):hover{color:#22190a;border-color:#ffedce;filter:brightness(1.06)}
+.quiet{border-color:transparent;background:transparent;color:var(--muted)}
+.icon{padding:8px;min-height:36px;min-width:36px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.soft,small{color:var(--muted);font-size:12.5px;line-height:1.45}
+.break{overflow-wrap:anywhere;white-space:pre-wrap}
+.shell{max-width:945px;margin:0 auto;padding:clamp(12px,3vw,28px);display:grid;gap:18px}
+.brand{display:flex;gap:10px;align-items:center;font:700 22px/1.2 var(--display);color:var(--gold);letter-spacing:-.55px}
+.brand svg{width:32px;height:32px}
+.tools{display:flex;gap:7px;align-items:center;min-width:0;max-width:100%}
+#switcher{max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.banner{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;min-height:169px;border-radius:18px;padding:18px clamp(18px,3.3vw,40px);background:linear-gradient(95deg,#0a2326 0%,#102a28e8 22%,#0d252444 75%),linear-gradient(0deg,#041619ad,transparent 50%),url("assets/village.webp") 52% 53%/cover;box-shadow:inset 0 0 0 1px #efda9e31;overflow:hidden}
+.banner-copy{position:relative;max-width:57%;z-index:1}
+.eyebrow{display:flex;align-items:center;gap:6px;color:#b9ebd6;font-weight:600;font-size:12px}
+.eyebrow:before{content:"";width:7px;height:7px;transform:rotate(45deg);background:var(--mint)}
+h1{font:700 clamp(28px,4.5vw,40px)/1.1 var(--display);letter-spacing:-1px;color:#ffe3a0;text-shadow:0 3px 3px #241e18;overflow-wrap:anywhere}
+.title{display:flex;align-items:center;gap:8px;margin:9px 0 8px}
+.title button{background:#0b1b1d88;border-color:#ffe5af50;color:#ffe0a8}
+#summary{font-size:14px;color:#fff4d6;text-shadow:0 2px 3px #142012}
+#party{display:flex;align-items:end;justify-content:center;flex:1 0 40%;max-width:43%;padding:0 5px}
+#party img{width:44%;max-width:133px;filter:drop-shadow(0 7px 6px #100d0cbc);margin:0 -4%;transform:translateY(10px) rotate(5deg)}
+#party img:first-child{transform:translateY(8px) rotate(-7deg)}
+#party img:nth-child(2),#party img:only-child{position:relative;z-index:1;width:51%;transform:translateY(16px);max-width:158px}
+h2{font:700 22px/1.25 var(--display);letter-spacing:-.4px}
+.members{display:grid;gap:9px}
+.add{color:var(--mint);background:#183734;border-color:#42635a}
+#roster{display:grid;border-radius:15px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.member{display:flex;align-items:center;gap:12px;padding:11px 16px}
+.member+.member{border-top:1px solid var(--line)}
+.member:hover,.member:focus-within{background:#21333b}
+.member label{display:flex;gap:14px;align-items:center;cursor:pointer}
+.member img{width:52px;height:52px;flex:none}
+.member:not(:has(:checked)) img{filter:grayscale(.7);opacity:.7}
+.member .info{min-width:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+.member strong{font-size:16px;line-height:1.25;font-weight:600}
+.member strong,.member small,.connection span{display:block;overflow-wrap:anywhere}
+.member small{margin-top:4px}
+.member .intro{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.connection span{font:500 13px/1.45 'Segoe UI',system-ui,sans-serif;color:var(--mint)}
+.empty{padding:21px;text-align:center;color:var(--muted)}
+.assignment{border:1px solid #53696d;background:#132128;border-radius:15px;padding:12px 14px;display:grid;gap:8px}
+.assignment:focus-within{border-color:var(--mint)}
+.assignment label{display:flex;align-items:baseline;gap:10px}
+.command{font:600 15px/1.4 Consolas,monospace;color:var(--gold)}
+#brief{padding:1px 0 5px;resize:vertical;min-height:48px;field-sizing:content;background:transparent;border:0;border-radius:0;line-height:1.5;font-size:15px}
+#brief:focus-visible{outline:0}
+.assignment .soft{flex:1;min-width:130px}
+.foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;color:var(--muted);font-size:12px}
+.foot button{font-size:12px;padding:4px}
+.foot .tools{gap:8px}
+dialog{color:var(--ink);background:var(--panel);width:min(96vw,620px);border:1px solid #4b6166;border-radius:18px;box-shadow:0 18px 80px #05101680;padding:0;max-height:94vh;max-height:94dvh;overflow:auto}
+dialog::backdrop{background:#061219ca}
+dialog form,.sheet{display:grid;gap:16px;padding:clamp(15px,3vw,24px)}
+dialog h2{font-size:24px;color:var(--gold)}
+dialog :is(input:not([type=checkbox]),select,textarea){width:100%;display:block;font-weight:400;margin-top:5px;background:#0f1c23}
+dialog label,.label{display:block;font-weight:600;min-width:0}
+dialog footer{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+dialog .warning{color:#ffb6a4;margin-right:auto}
+.identity{display:grid;grid-template-columns:100px minmax(0,1fr);align-items:center;gap:16px}
+#portrait{width:100px;height:100px;filter:drop-shadow(0 4px 6px #0c1219a8)}
+#portraits{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#portraits button{padding:4px;background:#122129}
+#portraits button[aria-pressed=true]{background:#214039;box-shadow:inset 0 0 0 1px var(--mint);border-color:var(--mint)}
+#portraits img{width:100%;height:55px}
+.choices{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.choices button{font-weight:500;font-size:12px;padding:5px 10px;border-radius:25px;color:var(--mint)}
+.choices [aria-pressed=true]{background:#244c43;border-color:var(--mint)}
+.connection-fields{display:grid;grid-template-columns:1fr 1.25fr;gap:12px}
+.connection-fields label:last-child{grid-column:1/-1}
+.notice{font-size:13px;color:var(--gold);overflow-wrap:anywhere}
+.notice:empty{display:none}
+#guild-choices{display:grid;gap:8px}
+#guild-choices label{display:flex;align-items:center;gap:12px;padding:8px 11px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:#112028}
+#guild-choices img,.plan img{width:42px;height:42px}
+#guild-choices label:has(:checked){border-color:#6fa798;background:#183431}
+.plan{background:#112129;border:1px solid var(--line);border-radius:12px;padding:13px;display:grid;gap:10px;overflow-wrap:anywhere}
+.plan .bar{flex-wrap:nowrap}
+.plan pre{font:14px/1.5 'Segoe UI',system-ui,sans-serif;white-space:pre-wrap;margin:0;overflow-wrap:anywhere}
+.plan button{font-size:12px}
+.plan .select-copy{height:128px}
+#plan-list{display:grid;gap:10px}
+#plan-totals{font-size:13px;color:var(--mint);overflow-wrap:anywhere}
+.close{font-size:20px;padding:6px}
+@media(max-width:660px){
+  .shell{gap:13px}.banner{min-height:135px}.banner-copy{max-width:62%}#party{max-width:37%;flex-basis:36%}
+  .member{padding:10px 11px;gap:8px}.member label{gap:9px}.member img{width:42px;height:42px}
+  .member .info{grid-template-columns:1fr;gap:3px}.member small,.connection span{font-size:12px}
+  .connection span,.connection small{display:inline}.connection small:before{content:" · "}.member strong{font-size:15px}
+  .title{margin-block:6px}.soft{font-size:12px}#summary{font-size:13px}
+}
+@media(max-width:485px){
+  .brand{font-size:19px}.brand svg{width:26px;height:26px}
+  #switcher{width:145px}h2{font-size:19px}.banner{padding:14px;min-height:135px}
+  .banner-copy{max-width:72%}#party img:not(:first-child){display:none}#party{position:absolute;right:7px;width:32%}
+  #party img:first-child{width:100%}
+  .member img{width:32px;height:32px}.member label{gap:7px}
+  .member .info{grid-template-columns:minmax(0,1fr)}
+  .connection-fields{grid-template-columns:1fr}.identity{grid-template-columns:72px minmax(0,1fr)}
+  #portrait{width:72px;height:72px}#portraits{gap:5px}#portraits img{height:auto}
+  .eyebrow{font-size:11px}.tools button{padding:7px}.assignment label{flex-direction:column;gap:5px}
+  #preview{width:100%}.add{font-size:13px;padding:8px 9px}.title .icon{min-width:30px;min-height:30px;padding:5px}
+  input,textarea,select,#brief{font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){.member img{transition:transform .2s}.member:hover img{transform:rotate(-5deg) scale(1.06)}}
+.nav{display:flex;align-items:center;gap:5px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.nav button{padding:7px 13px;font-size:14px;color:var(--muted);border:1px solid transparent;background:none}
+.nav button[aria-current=page]{color:var(--gold);background:#332f25;border-color:#5d5135}
+.nav #lab-badge{margin-left:auto;color:var(--mint);max-width:42%;text-overflow:ellipsis;display:block;overflow:hidden;white-space:nowrap}
+.nav #lab-badge:before{content:"";display:inline-block;background:currentColor;width:7px;height:7px;border-radius:50%;margin-right:7px}
+.pane{display:grid;gap:16px;min-width:0}
+.lab-card{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px;min-width:0;display:grid;gap:12px;overflow-wrap:anywhere}
+.lab-header{display:flex;align-items:center;gap:12px}
+.lab-header img{width:62px;height:62px;flex:none}
+.lab-header h2{color:var(--gold);font-size:25px}
+.lab-head{background:linear-gradient(90deg,#193333 0%,#193333ed 60%,#1933338c),url("assets/village.webp") center 52%/cover}
+.lab-head .soft{color:#dbefea}
+.fields{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.fields>*{max-width:100%}.fields input:not([type=checkbox]){flex:1 1 180px}
+.fields select{max-width:100%;flex:1}
+.fields .grow{flex-basis:130px}
+.inline-label{display:flex;gap:8px;align-items:center;overflow-wrap:anywhere;font-size:13px}
+#lab-message{padding:10px 13px;border-radius:9px;color:var(--gold);background:#2c322c;overflow-wrap:anywhere}
+#lab-message:empty{display:none}
+.evidence-row,.line-row{display:flex;align-items:center;gap:10px;padding:13px 0;min-width:0;flex-wrap:wrap}
+.evidence-row+.evidence-row,.line-row+.line-row{border-top:1px solid var(--line)}
+.evidence-row .grow,.line-row .grow{flex:1 1 190px}
+.evidence-row button,.line-row button,.mini{font-size:13px;padding:7px 10px}
+.paper{color:var(--mint);background:#1a3937;border:1px solid #3b5c57;border-radius:9px;padding:7px;display:flex}
+.paper svg{width:22px;height:22px}
+.label-chip{display:inline-block;font-size:12px;color:var(--mint);background:#123633;border-radius:12px;padding:3px 9px;line-height:1.5;max-width:100%}
+.label-chip.caution{color:var(--gold);background:#403523}
+.accent{color:var(--mint)}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{background:var(--deep);padding:13px 14px;border:1px solid #304549;border-radius:12px;display:grid;gap:5px;align-content:start}
+.stat b{color:var(--gold);font:bold 26px/1.1 var(--display)}
+.stat small{font-size:12px}
+.run-card{display:grid;gap:9px;min-width:0}
+.run-card h3,.lab-card h3{font-weight:600;font-size:16px}
+.run-card .line-row{align-items:flex-start}
+.work-note{font-size:13px;margin-top:4px;color:#c7eae1}
+.usage-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:5px}
+.usage-fields input{display:block;width:100%;margin-top:4px;padding-inline:7px}
+.usage{min-width:0}.usage .fields select{max-width:160px}
+.lab-card summary{cursor:pointer;font-weight:600}
+.run-card .bar strong{font-size:15px}
+.lab-card code{overflow-wrap:anywhere;color:var(--mint)}
+.lab-card label,.lab-card h3,.lab-card div,.lab-card span{min-width:0}
+.pre-line{white-space:pre-wrap;overflow-wrap:anywhere}
+.task-settings{padding:16px;background:#112126;border:1px solid var(--line);border-radius:15px;display:grid;gap:12px}
+.task-settings select{max-width:100%}
+.inline-note{font-size:13px;line-height:1.5}
+#source-text,#amendments{padding:14px;border-radius:12px;max-height:41vh;overflow:auto;background:#0f1d21;font-size:14px}
+#source-title{overflow-wrap:anywhere}
+.shell>*{min-width:0}
+@media(max-width:660px){
+  .nav button{padding:6px;font-size:13px}.nav #lab-badge{max-width:32%;padding-inline:3px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{padding:10px}.lab-card{padding:12px}.lab-header img{width:45px;height:45px}
+  .lab-header h2{font-size:22px}.lab-header{gap:8px}
+  .fields button{flex-grow:1}.pane{gap:12px}.task-settings{padding:12px}
+}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+  <symbol id="pen" viewBox="0 0 24 24"><path d="m15 5 4 4M4 20l5-1L21 7a2.8 2.8 0 0 0-4-4L5 15zm9 0h8"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+</svg>
+<main class="shell">
+  <header class="bar">
+    <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><path fill="#1d5146" d="M18 2 32 8v9q0 11-14 17Q4 28 4 17V8Z"/><path fill="currentColor" stroke="none" d="M18 7q1 9 9 10-8 2-9 10-2-8-9-10 8-2 9-10"/><path d="M24 9v4m-2-2h4"/></svg>ORC Guild</div>
+    <div class="tools"><select id="switcher" aria-label="Choose a guild"></select><button type="button" class="icon" id="new-guild" aria-label="New guild" title="New guild"><svg><use href="#plus"/></svg></button></div>
+  </header>
+  <nav class="nav" aria-label="Guild views">
+    <button id="nav-guild" aria-current="page" data-pane="guild">Guild</button>
+    <button id="nav-lab" data-pane="lab">Research</button>
+    <button id="nav-runs" data-pane="runs">Runs</button>
+    <button id="lab-badge" title="Lab settings">Set up lab</button>
+  </nav>
+  <div role="status" aria-live="polite" id="lab-message"></div>
+  <div class="pane" id="guild-pane">
+  <section class="banner" aria-label="Current guild">
+    <div class="banner-copy">
+      <div class="eyebrow">Your guild</div>
+      <div class="title"><h1 id="guild-name"></h1><button type="button" class="icon" id="edit-guild" aria-label="Edit guild" title="Edit guild"><svg><use href="#pen"/></svg></button></div>
+      <p id="summary" aria-live="polite"></p>
+    </div>
+    <div id="party" aria-hidden="true"></div>
+  </section>
+  <section class="members">
+    <div class="bar"><h2>Companions</h2><button type="button" id="new-member" class="add"><svg><use href="#plus"/></svg>New companion</button></div>
+    <div id="roster" role="group" aria-label="Choose companions for this guild"></div>
+  </section>
+  <section class="assignment" aria-label="Preview guild assignments">
+    <label for="brief"><span class="command">/guild</span><textarea id="brief" rows="2" maxlength="8000" aria-label="Guild task" placeholder="What should each companion work on?"></textarea></label>
+    <div class="bar"><span class="soft" id="brief-help">Each member gets a separate brief. Nothing is sent.</span>
+      <button type="button" id="preview" class="gold">Preview briefs<svg><use href="#arrow"/></svg></button>
+    </div>
+  </section>
+  <div class="task-settings" id="coordination" hidden>
+    <div class="fields">
+      <strong class="grow">GPT guild</strong>
+      <select aria-label="Coordination mode" id="mode"><option value="auto">Auto</option><option value="economy">Economy</option><option value="balanced">Balanced</option><option value="solo">Solo</option></select>
+      <button id="sync-guild" class="add">Set as default</button>
+      <button id="make-plan" class="gold">Create plan</button>
+    </div>
+    <p class="inline-note accent" id="mode-detail"></p>
+    <label class="inline-label"><input type="checkbox" id="include-voices">Share selected personalities with Codex</label>
+    <label class="inline-label" id="attach-row" hidden><input type="checkbox" id="attach"> <span id="attach-label">Use research references</span></label>
+    <p class="soft">Both actions save the guild and names for this project. Create plan also saves a short task label. Codex uses the GPT preset for up to three roles. Start work with <strong>$guild</strong> in chat.</p>
+    <p class="soft" id="default-roster"></p>
+  </div>
+  <footer class="foot">
+    <span id="storage" role="status"></span>
+    <div class="tools"><button id="save-file" class="quiet">Export setup</button><button id="load-file" class="quiet">Import setup</button><input id="file" type="file" accept="application/json,.json" hidden></div>
+  </footer>
+  </div>
+  <section class="pane" id="lab-pane" hidden>
+    <div class="lab-card lab-head">
+      <div class="lab-header"><img id="researcher" alt=""><div class="grow"><h2>Research library</h2>
+        <p class="soft" id="research-description">Find earlier work in Paper Vault and check it against Forgejo.</p></div></div>
+      <div class="fields"><input id="topic" type="search" placeholder="Try graph retrieval" aria-label="Research topic" maxlength="200" autocomplete="off">
+        <button class="gold" id="search-lab">Search lab</button></div>
+      <label class="inline-label"><input type="checkbox" id="refresh-sources">Refresh matching sources</label>
+    </div>
+    <div class="lab-card" id="search-panel">
+      <div class="bar"><h2 id="result-title">Sources</h2><button id="use-results" class="mini add" hidden>Use in guild</button></div>
+      <p class="soft" id="result-info"></p>
+      <div id="source-list"></div>
+      <p class="work-note pre-line" id="saved-takeaway" hidden></p>
+      <div id="past-searches" class="fields"></div>
+      <p id="research-policy" class="soft">Only references and match counts reach Codex. Read private passages in the local reader.</p>
+    </div>
+    <div class="lab-card" id="handoff">
+      <div class="bar"><h2>Project handoff</h2><button id="edit-handoff" class="mini">Update</button></div>
+      <div id="handoff-body" class="pre-line"></div>
+    </div>
+  </section>
+  <section class="pane" id="runs-pane" hidden>
+    <div class="lab-card">
+      <div class="bar"><h2>Project activity</h2><button class="mini" id="reload-lab">Refresh</button></div>
+      <div id="scores" class="stats"></div>
+      <p id="metric-detail" class="soft"></p>
+      <p class="soft">Reused reads count page checks served from a five-minute cache. Outcomes and tokens come from reports. Missing usage stays unknown.</p>
+      <details id="role-history" hidden><summary class="accent">How roles are chosen</summary>
+        <p class="soft">Auto uses the last 24 role reports to assign companions. Sol can finish alone after exhaustive or independent reference checks pass. Failures and gaps bring in Luna. Repeated incomplete Economy plans can trigger Balanced.</p>
+        <div id="role-list"></div>
+      </details>
+    </div>
+    <details class="lab-card" id="cost-panel">
+      <summary class="accent">Compare with one Astra Max attempt</summary>
+      <div class="pane" style="margin-top:12px">
+        <p class="soft">The starting rows follow the latest plan. Count only calls that ran. Include parent usage, scouts, repairs and retries. Exclude cached tokens from uncached input.</p>
+        <div class="pane" id="usage-rows"></div>
+        <div class="fields"><button id="add-coordinator">Add coordinator</button><button id="add-row">Add role</button><button id="sample-usage">Load example</button></div>
+        <label>Identical acceptance checks<select id="quality"><option value="unknown">Unverified</option><option value="both_passed">Both passed</option><option value="guild_failed">Guild failed</option><option value="baseline_failed">Baseline failed</option></select></label>
+        <button class="gold" id="estimate">Compare credits</button>
+        <p class="inline-note pre-line" role="status" id="estimate-result"></p>
+        <p class="soft">Estimated Standard Codex credits using the December 2026 rate card. Excludes speed multipliers and API billing.</p>
+      </div>
+    </details>
+    <div class="bar"><h2>Guild plans</h2><button id="go-plan" class="add mini">New plan</button></div>
+    <div id="run-cards" class="pane"></div>
+  </section>
+</main>
+<dialog id="lab-setup" aria-labelledby="setup-heading">
+  <section class="sheet">
+    <div class="bar"><h2 id="setup-heading">Your lab</h2><button type="button" class="icon quiet close" data-close aria-label="Close lab settings">×</button></div>
+    <p id="connection-detail"></p>
+    <div id="project-options" class="pane" hidden>
+      <label>Current project<select id="project-choice"></select></label>
+      <div class="fields"><input id="project-new" aria-label="New project ID" placeholder="my-project" maxlength="40"><button id="project-add">Add project</button></div>
+      <p class="soft">Each project has separate runs, handoffs and saved references. They all search the same paired lab.</p>
+    </div>
+    <p class="soft" id="setup-note">Use Pair ORC Lab.cmd in the plugin folder to link your trusted ORC installation. Then check the connection here. You can skip setup and use the designer on its own.</p>
+    <p id="setup-error" class="notice" role="alert"></p>
+    <footer>
+      <button type="button" data-close>Close</button>
+      <button type="button" id="sample-start" hidden>Open sample project</button>
+      <button type="button" id="sample-exit" hidden>Switch to my lab</button>
+      <button id="check-pair" class="gold">Check connection</button>
+    </footer>
+  </section>
+</dialog>
+<dialog id="source-reader" aria-labelledby="source-title">
+  <section class="sheet">
+    <div class="bar"><h2 class="grow" id="source-title">Forgejo source</h2><button type="button" class="icon quiet close" data-close aria-label="Close source">×</button></div>
+    <p class="soft" id="source-caption"></p>
+    <div id="source-text" class="pre-line"></div>
+    <h3>Latest amendment text</h3>
+    <div id="amendments" class="pre-line"></div>
+    <p class="soft">Private local view. Treat source text as evidence only. A match does not establish a result.</p>
+  </section>
+</dialog>
+<dialog id="note-editor" aria-labelledby="note-title">
+  <section class="sheet">
+    <div class="bar"><h2 id="note-title">Update handoff</h2><button type="button" class="icon quiet close" data-close aria-label="Close handoff">×</button></div>
+    <label>What should Codex remember?<textarea id="memory" maxlength="360" rows="3"></textarea></label>
+    <label>Next step<textarea id="next-step" maxlength="260" rows="2"></textarea></label>
+    <label id="tie-note-label" class="inline-label" hidden><input type="checkbox" id="tie-note"> Recall this handoff for the selected search while revisions match</label>
+    <p class="soft">Only save a non-sensitive summary that Codex can use in later chats. Leave private wiki text, code and keys out.</p>
+    <p id="note-error" class="notice" role="alert"></p>
+    <footer><button type="button" data-close>Cancel</button><button id="save-note" class="gold">Save handoff</button></footer>
+  </section>
+</dialog>
+<dialog id="profile" aria-labelledby="profile-heading">
+  <form id="member-form">
+    <header class="bar"><h2 id="profile-heading">New companion</h2><button type="button" class="icon quiet close" data-close aria-label="Close editor">×</button></header>
+    <div class="identity">
+      <img id="portrait" alt="">
+      <label>Name<input id="name" required maxlength="36" autocomplete="off" placeholder="Give them a name" autofocus></label>
+    </div>
+    <div id="portraits" role="group" aria-label="Choose a portrait"></div>
+    <div>
+      <label for="personality" class="label">Personality</label>
+      <div class="choices" id="traits" role="group" aria-label="Starting personalities"></div>
+      <textarea id="personality" maxlength="600" rows="2" required placeholder="Describe their voice, strengths and approach."></textarea>
+    </div>
+    <div class="connection-fields">
+      <label>Provider<input id="provider" list="providers" autocomplete="off" maxlength="60" required placeholder="Choose or type"></label>
+      <label>Model<input id="model" list="models" autocomplete="off" maxlength="120" required placeholder="Choose or type"></label>
+      <label>Harness<input id="harness" list="harnesses" maxlength="80" autocomplete="off" required placeholder="Choose or type"></label>
+    </div>
+    <datalist id="providers"></datalist><datalist id="models"></datalist><datalist id="harnesses"></datalist>
+    <p class="soft">These are planning labels. No accounts or keys are needed. Editing a companion updates every guild they belong to.</p>
+    <p class="notice" role="alert" id="member-error"></p>
+    <footer><button type="button" id="remove-member" class="quiet warning">Remove</button><button type="button" data-close>Cancel</button><button type="submit" class="gold">Save companion</button></footer>
+  </form>
+</dialog>
+<dialog id="group" aria-labelledby="group-heading">
+  <form id="guild-form">
+    <header class="bar"><h2 id="group-heading">New guild</h2><button type="button" data-close class="icon quiet close" aria-label="Close guild editor">×</button></header>
+    <label>Guild name<input id="group-name" maxlength="48" placeholder="The Lantern Guild" required autofocus autocomplete="off"></label>
+    <div><h3>Choose members</h3><p class="soft">A companion can belong to several guilds.</p></div>
+    <div id="guild-choices"></div>
+    <p id="group-error" class="notice" role="alert"></p>
+    <footer><button type="button" id="remove-guild" class="quiet warning">Remove guild</button><button type="button" data-close>Cancel</button><button type="submit" class="gold">Save guild</button></footer>
+  </form>
+</dialog>
+<dialog id="plan" aria-labelledby="plan-heading">
+  <section class="sheet">
+    <div class="bar"><h2 id="plan-heading">Independent briefs</h2><button type="button" class="icon quiet close" data-close aria-label="Close briefs">×</button></div>
+    <p class="soft">Preview only. Each member sees the shared task and their own instructions. No model has run.</p>
+    <div id="plan-totals"></div><div id="plan-list"></div>
+    <footer><button data-close type="button">Back to guild</button></footer>
+  </section>
+</dialog>
+<dialog id="transfer" aria-labelledby="transfer-heading">
+  <section class="sheet">
+    <div class="bar"><h2 id="transfer-heading"></h2><button type="button" class="icon quiet close" data-close aria-label="Close setup">×</button></div>
+    <p id="transfer-hint" class="soft"></p>
+    <textarea id="setup-data" aria-label="Setup JSON" rows="6" spellcheck="false"></textarea>
+    <p class="notice" id="transfer-error" role="alert"></p>
+    <footer><button id="transfer-file" type="button"></button><button type="button" class="gold" id="transfer-action"></button></footer>
+  </section>
+</dialog>
+<dialog id="confirm" aria-labelledby="confirm-heading"><form id="confirm-form">
+  <h2 id="confirm-heading">Confirm change</h2><p id="confirm-description" class="break"></p>
+  <footer><button type="button" data-close autofocus>Cancel</button><button class="gold" type="submit" id="confirm-ok">Confirm</button></footer>
+</form></dialog>
+<script src="guild.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

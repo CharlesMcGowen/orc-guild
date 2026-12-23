@@ -19,11 +19,11 @@
     <section class="hero" aria-labelledby="product-title">
       <div class="wrap hero-layout">
         <div class="intro">
-          <p class="release-label"><span aria-hidden="true"></span> Codex desktop preview · v1.7.0</p>
+          <p class="release-label"><span aria-hidden="true"></span> GPT Guild 1.7.6 · Codex desktop</p>
           <h1 id="product-title">Run AI guilds <span>in Codex.</span></h1>
           <p class="lede">Preview who will do the work, verify results with local checks, and save a handoff for your next chat.</p>
           <div class="actions">
-            <a class="button" href="https://github.com/CharlesMcGowen/orc-guild/releases/download/v1.7.0/orc-guild-1.7.0-store-submission.zip">Download v1.7.0</a>
+            <a class="button" href="https://github.com/CharlesMcGowen/orc-guild#install-from-github">Install from GitHub</a>
             <a class="secondary-button" href="#quick-start">Try the sample</a>
           </div>
           <p class="quiet">Python 3.11+ · The sample needs no lab account.</p>
@@ -60,16 +60,17 @@
         <div>
           <h2 id="sample-title">Try the sample project</h2>
           <ol class="setup-steps">
-            <li>Extract the download and open a terminal in the extracted folder.</li>
-            <li>Run the local viewer command, then choose <strong>Set up lab → Open sample project</strong>.</li>
-            <li>Search for <strong>lantern inventory</strong>. Save a handoff or preview a guild plan.</li>
+            <li>Add the GPT Guild marketplace and install the plugin.</li>
+            <li><a href="https://github.com/CharlesMcGowen/orc-guild#run-the-sample">Prepare the sample workspace</a> and open it in a new local Codex task.</li>
+            <li>Run a fresh guild on the lantern inventory. Guild verifies three counts and requests independent review after a passing first delivery.</li>
           </ol>
           <a href="https://github.com/CharlesMcGowen/orc-guild/releases/download/v1.7.0/orc-guild-review-walkthrough.webm">Watch the 32-second walkthrough</a>
         </div>
         <div class="commands">
           <div class="command">
-            <div class="command-title"><h3>Open the local viewer</h3><button type="button" data-copy="viewer-command" aria-label="Copy local viewer command" hidden>Copy</button></div>
-            <pre><code id="viewer-command">python -B desktop.py</code></pre>
+            <div class="command-title"><h3>Install GPT Guild</h3><button type="button" data-copy="viewer-command" aria-label="Copy installation commands" hidden>Copy</button></div>
+            <pre><code id="viewer-command">codex plugin marketplace add CharlesMcGowen/orc-guild --ref v1.7.6
+codex plugin add orc-guild@gpt-guild</code></pre>
           </div>
           <div class="command">
             <div class="command-title"><h3>Run the nine reviewer checks</h3><button type="button" data-copy="review-command" aria-label="Copy reviewer checks command" hidden>Copy</button></div>
@@ -81,6 +82,6 @@
       </section>
     </div>
   </main>
-  <footer><div class="wrap"><span>OpenRogueColony</span><nav aria-label="Project links"><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/CharlesMcGowen/orc-guild/releases/tag/v1.7.0">Release notes</a></nav></div></footer>
+  <footer><div class="wrap"><span>OpenRogueColony</span><nav aria-label="Project links"><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/CharlesMcGowen/orc-guild/releases/tag/v1.7.6">Release notes</a></nav></div></footer>
 </body>
 </html>

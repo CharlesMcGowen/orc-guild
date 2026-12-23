@@ -1,0 +1,4 @@
+interface:
+  display_name: "GPT Guild"
+  short_description: "Route a task to Sol or a reviewed Guild plan"
+  default_prompt: "$guild Review the current changes and verify the most important assumption."
