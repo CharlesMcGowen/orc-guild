@@ -7,37 +7,80 @@
   <title>ORC Guild for Codex</title>
   <link rel="icon" href="assets/captain.webp">
   <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
 </head>
-<body>
+<body class="landing">
+  <a class="skip" href="#content">Skip to content</a>
   <header class="top"><div class="wrap">
     <a class="brand" href="./"><img src="assets/captain.webp" alt="">ORC Guild</a>
-    <nav aria-label="Main navigation"><a href="./" aria-current="page">Product</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
+    <nav aria-label="Main navigation"><a href="#workflow">Workflow</a><a href="#quick-start">Quick start</a><a href="support.html">Support</a><a href="https://github.com/CharlesMcGowen/orc-guild">GitHub</a></nav>
   </div></header>
-  <main class="wrap">
+  <main id="content">
     <section class="hero" aria-labelledby="product-title">
-      <div>
-        <h1 id="product-title">Run AI guilds in Codex</h1>
-        <p class="lede">Preview who will do the work, check results locally, and leave a handoff for your next chat.</p>
-        <div class="actions">
-          <a class="button" href="https://github.com/CharlesMcGowen/orc-guild/releases/tag/v1.7.0">Get ORC Guild 1.7.0</a>
-          <a href="https://github.com/CharlesMcGowen/orc-guild/releases/download/v1.7.0/orc-guild-review-walkthrough.webm">Watch the walkthrough</a>
+      <div class="wrap hero-layout">
+        <div class="intro">
+          <p class="release-label"><span aria-hidden="true"></span> Codex desktop preview · v1.7.0</p>
+          <h1 id="product-title">Run AI guilds <span>in Codex.</span></h1>
+          <p class="lede">Preview who will do the work, verify results with local checks, and save a handoff for your next chat.</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/CharlesMcGowen/orc-guild/releases/download/v1.7.0/orc-guild-1.7.0-store-submission.zip">Download v1.7.0</a>
+            <a class="secondary-button" href="#quick-start">Try the sample</a>
+          </div>
+          <p class="quiet">Python 3.11+ · The sample needs no lab account.</p>
         </div>
-        <p class="quiet">Desktop review release. The sample works with Python 3.11 or later.</p>
+        <div class="preview" data-preview aria-label="ORC Guild sample screenshots">
+          <div class="preview-bar">
+            <span class="preview-title">Lantern Trail sample</span>
+            <div class="preview-tabs" role="tablist" aria-label="Sample view" hidden>
+              <button id="preview-plan-tab" type="button" role="tab" aria-controls="preview-plan" aria-selected="true">Plan</button>
+              <button id="preview-research-tab" type="button" role="tab" aria-controls="preview-research" aria-selected="false" tabindex="-1">Research</button>
+            </div>
+          </div>
+          <figure id="preview-plan" role="tabpanel" aria-label="Guild plan preview">
+            <a href="assets/sample-plan.png" aria-label="Open the full-size guild plan screenshot"><img src="assets/sample-plan.png" alt="Lantern inventory guild plan with a ready builder and a reviewer waiting" width="1280" height="900" fetchpriority="high"></a>
+            <figcaption>See which roles are ready before starting a run. <a href="assets/sample-plan.png">View full size</a></figcaption>
+          </figure>
+          <figure id="preview-research" role="tabpanel" aria-label="Research view" hidden>
+            <a href="assets/sample-project.png" aria-label="Open the full-size research screenshot"><img src="assets/sample-project.png" alt="Two fictional research notes from the Lantern Trail sample" width="1280" height="900" loading="lazy"></a>
+            <figcaption>Check the notes behind a task and save a handoff. <a href="assets/sample-project.png">View full size</a></figcaption>
+          </figure>
+        </div>
       </div>
-      <img src="assets/sample-project.png" alt="ORC Guild showing two fictional research notes in the sample project" width="1280" height="900">
     </section>
-    <section class="how" aria-labelledby="sample-title">
-      <h2 id="sample-title">Try the sample project</h2>
-      <ol>
-        <li>Extract the release ZIP and run <code>python -B desktop.py</code> from the extracted folder.</li>
-        <li>Choose <strong>Set up lab</strong>, then <strong>Open sample project</strong>. Search for <strong>lantern inventory</strong>.</li>
-        <li>Save a handoff and preview a guild plan. For a scripted walkthrough, run <code>python -B sample/review_demo.py</code>.</li>
-      </ol>
-      <p>The sample uses fictional notes. The review script checks the local server with staged responses, without making model calls.</p>
-    </section>
-    <h2>Connect your own workspace</h2>
-    <p>Pair a trusted ORC checkout to find Forgejo references. Plan assignments and save a local handoff. Codex handles the agent calls you explicitly request.</p>
+    <div class="wrap landing-content">
+      <section id="workflow" aria-labelledby="workflow-title">
+        <h2 id="workflow-title">From request to handoff</h2>
+        <div class="workflow">
+          <article><h3>Preview the plan</h3><p>See the builder and reviewer assignments before any agent starts.</p></article>
+          <article><h3>Check the candidate</h3><p>Registered tests can send a failing answer straight to Sol for repair. If that repair still fails, Luna gets one attempt.</p></article>
+          <article><h3>Save what comes next</h3><p>Keep a short handoff for the next chat. Pair a trusted ORC checkout to look up Forgejo references.</p></article>
+        </div>
+      </section>
+      <section class="quick-start" id="quick-start" aria-labelledby="sample-title">
+        <div>
+          <h2 id="sample-title">Try the sample project</h2>
+          <ol class="setup-steps">
+            <li>Extract the download and open a terminal in the extracted folder.</li>
+            <li>Run the local viewer command, then choose <strong>Set up lab → Open sample project</strong>.</li>
+            <li>Search for <strong>lantern inventory</strong>. Save a handoff or preview a guild plan.</li>
+          </ol>
+          <a href="https://github.com/CharlesMcGowen/orc-guild/releases/download/v1.7.0/orc-guild-review-walkthrough.webm">Watch the 32-second walkthrough</a>
+        </div>
+        <div class="commands">
+          <div class="command">
+            <div class="command-title"><h3>Open the local viewer</h3><button type="button" data-copy="viewer-command" aria-label="Copy local viewer command" hidden>Copy</button></div>
+            <pre><code id="viewer-command">python -B desktop.py</code></pre>
+          </div>
+          <div class="command">
+            <div class="command-title"><h3>Run the nine reviewer checks</h3><button type="button" data-copy="review-command" aria-label="Copy reviewer checks command" hidden>Copy</button></div>
+            <pre><code id="review-command">python -B sample/review_demo.py</code></pre>
+            <p class="quiet">The checks use staged responses and fictional notes. They make no model calls.</p>
+          </div>
+          <p class="copy-status" role="status"></p>
+        </div>
+      </section>
+    </div>
   </main>
-  <footer><div class="wrap"><span>OpenRogueColony</span><a href="https://github.com/CharlesMcGowen/orc-guild">Project on GitHub</a></div></footer>
+  <footer><div class="wrap"><span>OpenRogueColony</span><nav aria-label="Project links"><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/CharlesMcGowen/orc-guild/releases/tag/v1.7.0">Release notes</a></nav></div></footer>
 </body>
 </html>
