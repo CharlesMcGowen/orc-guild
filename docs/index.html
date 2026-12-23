@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Run AI guilds in Codex, check local results, and save project handoffs.">
+  <title>ORC Guild for Codex</title>
+  <link rel="icon" href="assets/captain.webp">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="top"><div class="wrap">
+    <a class="brand" href="./"><img src="assets/captain.webp" alt="">ORC Guild</a>
+    <nav aria-label="Main navigation"><a href="./" aria-current="page">Product</a><a href="support.html">Support</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
+  </div></header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="product-title">
+      <div>
+        <h1 id="product-title">Run AI guilds in Codex</h1>
+        <p class="lede">Preview who will do the work, check results locally, and leave a handoff for your next chat.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/CharlesMcGowen/orc-guild/releases/tag/v1.7.0">Get ORC Guild 1.7.0</a>
+          <a href="https://github.com/CharlesMcGowen/orc-guild/releases/download/v1.7.0/orc-guild-review-walkthrough.webm">Watch the walkthrough</a>
+        </div>
+        <p class="quiet">Desktop review release. The sample works with Python 3.11 or later.</p>
+      </div>
+      <img src="assets/sample-project.png" alt="ORC Guild showing two fictional research notes in the sample project" width="1280" height="900">
+    </section>
+    <section class="how" aria-labelledby="sample-title">
+      <h2 id="sample-title">Try the sample project</h2>
+      <ol>
+        <li>Extract the release ZIP and run <code>python -B desktop.py</code> from the extracted folder.</li>
+        <li>Choose <strong>Set up lab</strong>, then <strong>Open sample project</strong>. Search for <strong>lantern inventory</strong>.</li>
+        <li>Save a handoff and preview a guild plan. For a scripted walkthrough, run <code>python -B sample/review_demo.py</code>.</li>
+      </ol>
+      <p>The sample uses fictional notes. The review script checks the local server with staged responses, without making model calls.</p>
+    </section>
+    <h2>Connect your own workspace</h2>
+    <p>Pair a trusted ORC checkout to find Forgejo references. Plan assignments and save a local handoff. Codex handles the agent calls you explicitly request.</p>
+  </main>
+  <footer><div class="wrap"><span>OpenRogueColony</span><a href="https://github.com/CharlesMcGowen/orc-guild">Project on GitHub</a></div></footer>
+</body>
+</html>
