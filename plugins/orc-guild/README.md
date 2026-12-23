@@ -6,7 +6,7 @@ Run a named GPT guild on one task, check earlier lab work, and preserve an appro
 
 In the ChatGPT desktop app, open **ORC Guild**, select the lab button, and choose **Open sample project**. Search for **lantern inventory** to get two references from the bundled fictional notes. You can save a handoff and preview a guild plan in this project without pairing a lab.
 
-Already working in chat? Specify project `guild-sample` in your request. The [sample guide](sample/README.md) prepares a live Auto run with a local checker and independent review. It also includes an offline walkthrough with staged responses.
+In a new local Codex chat with GPT Guild enabled, send **Run the bundled lantern inventory sample with GPT Guild.** The sample uses the plugin's tools for 3 local checks and independent review. The [sample guide](sample/README.md) also includes terminal and offline examples.
 
 [Reviewer walkthrough](sample/README.md)
 
@@ -109,11 +109,11 @@ For a fair evaluation, use identical initial files, a short task statement, acce
 Use Python 3.11 or later on PATH and a signed-in Codex session for live runs. Install the pinned GitHub release from any terminal.
 
 ```text
-codex plugin marketplace add CharlesMcGowen/orc-guild --ref v1.7.6
+codex plugin marketplace add CharlesMcGowen/orc-guild --ref v1.7.7
 codex plugin add orc-guild@gpt-guild
 ```
 
-Start a new Codex task after installation. The sample setup installs its named roles inside the sample workspace. To use the named roles in other projects, run `python -B setup_gpt.py` from the installed plugin folder. The plugin ID remains `orc-guild`.
+Start a new Codex task after installation. The chat sample can use native agent model and effort settings when the named roles are absent. To install the named roles for other projects, run `python -B setup_gpt.py` from the installed plugin folder. The plugin ID remains `orc-guild`.
 
 For local development from the ORC checkout, use its local marketplace instead.
 

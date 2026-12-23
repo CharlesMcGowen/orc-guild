@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "orc-guild",
-  "version": "1.7.6",
+  "version": "1.7.7",
   "description": "Organize Codex agents into a guild, run local checks, and save project handoffs.",
   "author": {
     "name": "OpenRogueColony"
@@ -32,7 +32,7 @@
         ],
         "defaultPrompt": [
           "Open ORC Guild",
-          "Show the guild-sample project",
+          "Run the bundled lantern inventory sample with GPT Guild.",
           "Preview a lantern inventory handoff in guild-sample"
         ]
       },
@@ -92,7 +92,7 @@
         }
       },
       "publication": {
-        "release_notes": "Install from the GitHub marketplace and run a verified sample guild without pairing a lab."
+        "release_notes": "Run the lantern sample inside Codex without shell setup or a paired lab."
       }
     }
   }

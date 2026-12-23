@@ -9,6 +9,7 @@ import sys
 
 from guild_lab import Lab, LabError
 from gpt import CHECKS, COVERAGE, MODES, RATES, REVIEWS, compare
+from sample_project import INVENTORY_FIELDS, PROJECT as SAMPLE_PROJECT
 
 
 ROOT = Path(__file__).resolve().parent
@@ -30,6 +31,8 @@ MODE = string(enum=MODES)
 MEMBERS = dict(type="array", minItems=1, maxItems=20, items=string(36))
 VOICES = dict(type="array", minItems=1, maxItems=20, items=string(600))
 COUNT = dict(type="integer", minimum=0, maximum=1_000_000_000)
+INVENTORY_COUNTS = dict(type="object", properties=dict.fromkeys(INVENTORY_FIELDS, COUNT),
+                        required=list(INVENTORY_FIELDS), additionalProperties=False)
 COMPACT_RUN = {"type": "boolean", "description": "Return only the run state needed to continue work."}
 USAGE = dict(type="object", required=["model", "uncached", "cached", "output"], additionalProperties=False,
              properties=dict(model=string(enum=list(RATES)), uncached=COUNT, cached=COUNT, output=COUNT))
@@ -47,6 +50,8 @@ def tool(name, action, description, required=(), write=False, **fields):
 
 tool("open_orc_guild", None, "Open ORC Guild, its research panel and the local coordination dashboard.")
 TOOLS["open_orc_guild"]["_meta"] = {"ui": {"resourceUri": URI}, "openai/outputTemplate": URI}
+tool("orc_sample_inventory", None, "Start or resume the bundled lantern Guild sample in Codex. Returns the fictional "
+     "inventory, contract and ready roles. Use when the user asks to run the sample. No shell or lab required.", write=True)
 tool("orc_lab_status", "dashboard", "View a project and its handoff. Use guild-sample to try the bundled sample without a lab. "
      "Use compact=true in chat. Probe checks the paired index and Wiki or the bundled sample files.",
      compact={"type": "boolean"}, probe={"type": "boolean"})
@@ -72,11 +77,13 @@ tool("orc_claim", "claim", "Reserve a ready role exactly once before work. The p
      ["run", "role"], write=True, run=ID, role=ROLE)
 tool("orc_report", "report", "Close one claimed role. With coordination.local, Auto runs registered checks. Report "
      "any additional failures. For a single concrete numeric review problem, send objection as a JSON string "
-     "of named numeric inputs. Otherwise omit it. Without local checks supply actual tests with review and repair.",
+     "of named numeric inputs. Otherwise omit it. Without local checks supply actual tests with review and repair. "
+     "For a builder or repair in the bundled chat sample, send its counts as sample_candidate.",
      ["run", "role", "outcome", "note"], write=True, run=ID,
      review=string(enum=REVIEWS), tests=string(enum=CHECKS), coverage=string(enum=COVERAGE), objection=string(256),
      role=ROLE, outcome=string(enum=["done", "failed", "blocked"]), note=string(360),
-     tokens=dict(type="integer", minimum=0, maximum=100000000), compact=COMPACT_RUN)
+     tokens=dict(type="integer", minimum=0, maximum=100000000), compact=COMPACT_RUN,
+     sample_candidate=INVENTORY_COUNTS)
 tool("orc_checkpoint", "checkpoint", "Save an approved non-sensitive project summary and next step for later Codex chats. "
      "Never include private Wiki or source text.", ["summary", "next_step"], write=True,
      summary=string(360), next_step=string(260), lookup=ID)
@@ -139,6 +146,8 @@ def invoke(name, args, *, private=False):
         raise ValueError
     if name == "open_orc_guild":
         return {"mode": "guild", "version": VERSION}
+    if name == "orc_sample_inventory":
+        return compact_run(Lab.for_project(SAMPLE_PROJECT).execute("sample_inventory"))
     if name == "orc_compare":
         return compare(**args)
     action = ACTIONS[name]

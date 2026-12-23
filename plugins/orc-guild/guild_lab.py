@@ -11,7 +11,8 @@ import verification
 
 from research import LabError, digest, home, local_excerpt, open_source, pairing, verify
 from gpt import CHECKS, COVERAGE, DEFAULT_GUILD, DEFAULT_MEMBERS, MODES, ROLES, decision, route
-from sample_project import PROJECT as SAMPLE_PROJECT, SampleSource
+from sample_project import (INVENTORY_CONTRACT, INVENTORY_TASK, PROJECT as SAMPLE_PROJECT, SampleSource,
+                            inventory_candidate, inventory_folder, prepare_inventory, stage_inventory)
 
 
 TTL = 300
@@ -75,6 +76,7 @@ CREATE TABLE IF NOT EXISTS local_checks (
     run TEXT PRIMARY KEY, profile TEXT, delivery TEXT, review TEXT, repair TEXT, example TEXT);
 CREATE TABLE IF NOT EXISTS repair_snapshots (
     run TEXT, name TEXT, content BLOB, PRIMARY KEY(run,name));
+CREATE TABLE IF NOT EXISTS inventory_runs (run TEXT PRIMARY KEY);
 """
 
 
@@ -148,9 +150,13 @@ class Lab:
             db.row_factory = sqlite3.Row
             db.executescript(SCHEMA)
             self.db = db
+            submitted = args.pop("sample_candidate", None)
+            inventory = operation == "report" and self.is_inventory(args["run"])
+            if submitted is not None and not inventory:
+                raise LabError("Inventory candidates can only be submitted to the bundled chat sample.")
             # Slow local checks must not lock unrelated guilds. The claim and hashes
             # are checked again inside the transaction before using the evidence.
-            self.measured = self.prepare_check(**args) if operation == "report" else None
+            self.measured = self.prepare_check(**args) if operation == "report" and not inventory else None
             # Serialize the cache check with its fill, even across independent Codex processes.
             with ExitStack() as replacements, db:
                 self.replacements = replacements
@@ -163,12 +169,42 @@ class Lab:
                 methods = {"dashboard": self.dashboard, "add_project": self.dashboard,
                            "research": self.research, "save_guild": self.save_guild,
                            "plan": self.plan, "claim": self.claim,
+                           "sample_inventory": self.sample_inventory,
                            "report": self.report, "checkpoint": self.checkpoint, "run": self.run}
                 if self.private:
                     methods["local_excerpt"] = self.excerpt
                 if operation not in methods:
                     raise LabError("Unknown operation.")
+                if inventory:
+                    self.prepare_inventory_report(submitted, **args)
                 return methods[operation](**args)
+
+    def is_inventory(self, run):
+        return self.scope == "bundled-sample:" + SAMPLE_PROJECT and self.one(
+            "SELECT 1 FROM inventory_runs WHERE run=?", run) is not None
+
+    def check_profile(self, run, task):
+        root = inventory_folder(self.folder, run) if self.is_inventory(run) else self.folder
+        return verification.lookup(root, self.scope, task)
+
+    def sample_inventory(self):
+        if self.scope != "bundled-sample:" + SAMPLE_PROJECT:
+            raise LabError("Use the bundled sample project for the lantern inventory.")
+        state = self.plan(INVENTORY_TASK, mode="auto", fresh=True, inventory=True)
+        state["inventory"]["contract"] = INVENTORY_CONTRACT
+        state["inventory"]["notes"] = SampleSource.page("lantern-inventory")["content"]
+        return state
+
+    def prepare_inventory_report(self, submitted, run, role, outcome, **args):
+        writing = role in ("builder", "coordinator", "fallback") and outcome == "done"
+        if writing != (submitted is not None):
+            raise LabError("Supply a sample candidate only for a completed builder or repair delivery.")
+        if writing:
+            claim = self.one("SELECT 1 FROM assignments WHERE run=? AND role=? AND state='claimed'", run, role)
+            if not claim:
+                raise LabError("Claim the sample assignment before submitting a candidate.")
+            self.replacements.enter_context(stage_inventory(inventory_folder(self.folder, run), submitted))
+        self.measured = self.prepare_check(run=run, role=role, outcome=outcome, **args)
 
     def one(self, sql, *args):
         return self.db.execute(sql, args).fetchone()
@@ -303,19 +339,24 @@ class Lab:
             raise LabError("No such guild in this project. Save its roster first.")
         return DEFAULT_GUILD, dict.fromkeys(DEFAULT_MEMBERS, ""), "auto"
 
-    def plan(self, task, mode=None, guild=None, members=None, lookup=None, fresh=False, personalities=None):
+    def plan(self, task, mode=None, guild=None, members=None, lookup=None, fresh=False, personalities=None,
+             inventory=False):
         task = clean(task)
         if members is not None:
             self.save_guild(guild or DEFAULT_GUILD, members, mode or "auto", personalities)
         elif personalities is not None:
             raise LabError("Supply a roster with personalities.")
-        label, roster, saved = self.roster(guild)
+        label, roster, saved = ((DEFAULT_GUILD, dict.fromkeys(DEFAULT_MEMBERS, ""), "auto")
+                                if inventory else self.roster(guild))
         mode = mode or saved
         if mode not in MODES:
             raise LabError("Unknown GPT preset.")
         guild_key = label.casefold()
         research = lookup_result(self.lookup(lookup), False) if lookup else None
-        key = digest(("" if guild_key == DEFAULT_GUILD.casefold() else guild_key + "\n") + task.casefold())
+        prefix = "" if guild_key == DEFAULT_GUILD.casefold() else guild_key + "\n"
+        if inventory:
+            prefix = "inventory sample\n"
+        key = digest(prefix + task.casefold())
         prior = self.one("SELECT id FROM runs WHERE project=? AND task_key=? ORDER BY rowid DESC LIMIT 1",
                          self.scope, key)
         if prior:
@@ -339,7 +380,11 @@ class Lab:
         if preset == "economy" or verify:
             self.db.execute("INSERT INTO economy_checks(run,action) VALUES(?,?)",
                             (run, "verify" if verify else "pending"))
-            profile = verification.lookup(self.folder, self.scope, task) if mode == "auto" else None
+            if inventory:
+                profile = prepare_inventory(self.folder, self.scope, run)
+                self.db.execute("INSERT INTO inventory_runs VALUES(?)", (run,))
+            else:
+                profile = self.check_profile(run, task) if mode == "auto" else None
             if profile:
                 self.db.execute("INSERT INTO local_checks(run,profile) VALUES(?,?)",
                                 (run, verification.fingerprint(profile)))
@@ -371,7 +416,7 @@ class Lab:
                 if status == "done" or retained:
                     final = ((evidence["repair"] if retained else fallback)
                              or evidence.get("repair") or evidence.get("delivery", {}))
-                    profile = verification.lookup(self.folder, self.scope, row["task"])
+                    profile = self.check_profile(run, row["task"])
                     if not verification.current(profile, local["profile"], final.get("candidate")):
                         checks["stale"] = True
         roster = json.loads(config["roster"]) if config else {}
@@ -389,10 +434,13 @@ class Lab:
         if refs:
             refs["snapshot"] = True
             refs["stale"] = self.now - refs["at"] >= TTL
-        return dict(run=run, project=self.project, task=row["task"], at=row["stamp"], status=status,
-                    guild=config["label"] if config else DEFAULT_GUILD, preset=preset,
-                    reason=row["decision"], workers=workers, evidence=refs, handoff=self.latest(),
-                    coordination=checks)
+        result = dict(run=run, project=self.project, task=row["task"], at=row["stamp"], status=status,
+                      guild=config["label"] if config else DEFAULT_GUILD, preset=preset,
+                      reason=row["decision"], workers=workers, evidence=refs, handoff=self.latest(),
+                      coordination=checks)
+        if self.is_inventory(run):
+            result["inventory"] = {"candidate": inventory_candidate(inventory_folder(self.folder, run))}
+        return result
 
     def claim(self, run, role):
         self.run(run)
@@ -445,7 +493,7 @@ class Lab:
                         AND a.role=? AND a.state='claimed'""", run, self.scope, role)
         if not row:
             return None
-        profile = verification.lookup(self.folder, self.scope, row["task"])
+        profile = self.check_profile(run, row["task"])
         args = verification.example(objection)
         problem = role == "reviewer" and review == "problem"
         if role == "coordinator" and row["example"]:
@@ -456,7 +504,7 @@ class Lab:
 
     def record_check(self, state, role, tests):
         expected, args, result = self.measured
-        profile = verification.lookup(self.folder, self.scope, state["task"])
+        profile = self.check_profile(state["run"], state["task"])
         if "candidate" in result and not verification.current(profile, expected, result["candidate"]):
             result = {"status": "stale"}
         if role not in ("coordinator", "fallback") and tests == "failed" and result["status"] != "failed":
@@ -570,7 +618,7 @@ class Lab:
                 raise LabError("Report only the actual recheck for the repair.")
             if request_fallback:
                 expected = self.measured[0]
-                profile = verification.lookup(self.folder, self.scope, state["task"])
+                profile = self.check_profile(run, state["task"])
                 try:
                     saved = verification.candidate_snapshot(profile, expected, measured["candidate"])
                 except (OSError, ValueError, TypeError, KeyError):

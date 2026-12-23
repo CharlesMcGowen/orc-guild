@@ -9,7 +9,15 @@ A standalone `$guild`, “open ORC Guild” or a designer request calls `open_or
 
 A discussion, usage question, lookup, setting change or preview never starts agents. For usage, read `orc_lab_status` or the requested `orc_run`. Distinguish reported role tokens from the Codex allowance and charges. Identify unmetered roles. Never send private research, source, credentials or personal details to a model or save them in notes.
 
-For the bundled example, use project `guild-sample` on each tool call. It has fictional notes and separate local history. A sample preview shows the assignments without launching agents.
+## Run the bundled lantern sample
+
+When the user asks to run the sample, call `orc_sample_inventory` directly. Use its run ID, contract and fictional notes. All subsequent calls use project `guild-sample`. This sample runs entirely through Codex tools. The agents return data in chat. There is no shell, project setup, or lab connection.
+
+1. Claim each ready role with `orc_claim` before invoking a fresh Codex subagent. Use its assigned native role when installed. On a clean install, pass the assignment's exact `model` and `effort` to the native spawn tool, with no inherited conversation if supported. If the host cannot select the assigned model and effort, report the role blocked.
+2. Give the builder the contract and notes. Ask for the three integer counts, with no tools or file edits. Send the agent's counts as `sample_candidate` in `orc_report` with `outcome="done"`. After a failed check, give the ready repair agent the current candidate and verified count and report its proposed counts the same way.
+3. Give the reviewer the contract, fictional notes, and checked candidate in a fresh context. Ask for ACCEPT or PROBLEM and the reason. Report its verdict with `review="accept"` or `"problem"`. Omit `sample_candidate` for review. Let Guild run the checker. Report the recorded check count, review verdict and run ID.
+
+A sample preview uses `orc_plan` with project `guild-sample`. It never starts agents.
 
 If the widget cannot open, tell the user about the packaged local reader. From the plugin folder, `python -B desktop.py` opens it on loopback. Use the reader only to display the dashboard.
 

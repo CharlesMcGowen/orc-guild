@@ -2,9 +2,19 @@
 
 This package contains a fictional Lantern Trail project. It needs Python 3.11 or later on PATH to launch the local server. The sample uses bundled notes and a separate project database under the plugin's local data folder. It can run without lab credentials, a Forgejo installation or a private checkout.
 
-## Run a live guild and verify it
+## Run the sample in Codex
 
-Install GPT Guild from the [GitHub marketplace](https://github.com/CharlesMcGowen/orc-guild/tree/v1.7.6#install-from-github). Run the sample from the installed plugin folder printed by Codex.
+Install GPT Guild from the [GitHub marketplace](https://github.com/CharlesMcGowen/orc-guild/tree/v1.7.7#install-from-github). Open a new local Codex task with GPT Guild enabled and send this prompt.
+
+```text
+Run the bundled lantern inventory sample with GPT Guild.
+```
+
+Sol returns the counts from the fictional note. Guild verifies them locally and Luna independently reviews a passing first delivery. Look for the run ID, **3/3** checks, and the review verdict. The plugin keeps the candidate and verification evidence in its sample storage. The chat needs no terminal command, checkout, or lab pairing.
+
+## Run the terminal sample
+
+From the installed plugin folder printed by Codex, run this command.
 
 ```text
 python -B sample/run.py
@@ -12,7 +22,7 @@ python -B sample/run.py
 
 The sample invokes the assigned Codex models using your existing login. A temporary directory holds the fictional notes, run state, and checker. The script prints the finished run ID, the count of verified checks, and the JSON result. It also prints the independent verdict when a reviewer runs.
 
-## Run the sample in chat
+## Try the file-based workspace
 
 In the directory where you keep projects, run this with the installed folder Codex printed.
 
