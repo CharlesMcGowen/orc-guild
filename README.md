@@ -32,3 +32,9 @@ python -B sample/run.py
 ```
 
 Run `python -B sample/review_demo.py` from the installed plugin folder for an offline check with staged deliveries. The [sample guide](plugins/orc-guild/sample/README.md) covers both paths. The [1.7.0 review release](https://github.com/CharlesMcGowen/orc-guild/releases/tag/v1.7.0) retains the ZIP and walkthrough.
+
+## Documentation
+
+- Live documentation site: [charlesmcgowen.github.io/orc-guild](https://charlesmcgowen.github.io/orc-guild/)
+- Full plugin reference: [plugins/orc-guild/README.md](plugins/orc-guild/README.md)
+- Support and privacy pages: [Support](https://charlesmcgowen.github.io/orc-guild/support.html) and [Privacy](https://charlesmcgowen.github.io/orc-guild/privacy.html)
